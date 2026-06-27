@@ -25,6 +25,7 @@ CFLAGS += '-DNETSURF_FB_FONT_MONOSPACE="$(NETSURF_FB_FONT_MONOSPACE)"'
 CFLAGS += '-DNETSURF_FB_FONT_MONOSPACE_BOLD="$(NETSURF_FB_FONT_MONOSPACE_BOLD)"'
 CFLAGS += '-DNETSURF_FB_FONT_CURSIVE="$(NETSURF_FB_FONT_CURSIVE)"'
 CFLAGS += '-DNETSURF_FB_FONT_FANTASY="$(NETSURF_FB_FONT_FANTASY)"'
+CFLAGS += '-DNETSURF_FB_FONT_CJK="$(NETSURF_FB_FONT_CJK)"'
 
 LDFLAGS += -lm
 
@@ -111,6 +112,8 @@ FB_IMAGE_caret_image := pointers/caret.png
 FB_IMAGE_menu_image := pointers/menu.png
 FB_IMAGE_progress_image := pointers/progress.png
 FB_IMAGE_move_image := pointers/move.png
+FB_IMAGE_zoom_out_image := pointers/zoom-in.png
+FB_IMAGE_zoom_in_image := pointers/zoom-out.png
 
 FB_IMAGE_throbber0 := throbber/throbber0.png
 FB_IMAGE_throbber1 := throbber/throbber1.png
@@ -173,7 +176,13 @@ $(eval $(foreach V,$(filter FB_FONT_$(NETSURF_FB_FONTLIB)_%,$(.VARIABLES)),$(cal
 
 # S_FRONTEND are sources purely for the framebuffer build
 S_FRONTEND := gui.c framebuffer.c schedule.c bitmap.c fetch.c	\
-	findfile.c corewindow.c local_history.c clipboard.c
+	findfile.c corewindow.c local_history.c clipboard.c \
+	components/component_util.c components/download.c 
+
+# Add reMarkable-specific sources if it is enabled
+ifeq ($(NETSURF_REMARKABLE), YES)
+  S_FRONTEND += components/remarkable_import.c components/remarkable_xochitl_import.c
+endif
 
 # toolkit sources
 S_FRAMEBUFFER_FBTK := fbtk.c event.c fill.c bitmap.c user.c window.c 	\
