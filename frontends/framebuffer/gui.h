@@ -45,6 +45,8 @@ struct gui_window {
 	struct fbtk_widget_s *browser;
 	struct fbtk_widget_s *toolbar;
 	struct fbtk_widget_s *bottom_right;
+    struct fbtk_widget_s *zoom_in;
+    struct fbtk_widget_s *zoom_out;
 
 	int throbber_index;
 
@@ -54,6 +56,8 @@ struct gui_window {
 
 
 extern struct gui_window *window_list;
+
+extern struct gui_download_table *framebuffer_download_table;
 
 void gui_resize(struct fbtk_widget_s *root, int width, int height);
 
