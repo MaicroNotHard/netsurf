@@ -83,6 +83,17 @@
  */
 #define FRAME_DEPTH 8
 
+/**
+ * minimum scroll width, relative to page size,
+ * that the user has to scroll via pan before anything happens
+ */
+#define MINIMUM_PAN_SCROLL_WIDTH 100
+/**
+ * minimum scroll height, relative to page size,
+ * that the user has to scroll via pan before anything happens
+ */
+#define MINIMUM_PAN_SCROLL_HEIGHT 100
+
 /* Forward declare internal navigation function */
 static nserror browser_window__navigate_internal(
 	struct browser_window *bw, struct browser_fetch_parameters *params);
@@ -240,8 +251,15 @@ browser_window_set_selection(struct browser_window *bw,
 static nserror
 browser_window_set_scroll(struct browser_window *bw, const struct rect *rect)
 {
+    // apply the current scaling factor to the rect,
+    struct rect scaled_rect;
+    scaled_rect.x0 = rect->x0 * bw->scale;
+    scaled_rect.x1 = rect->x1 * bw->scale;
+    scaled_rect.y0 = rect->y0 * bw->scale;
+    scaled_rect.y1 = rect->y1 * bw->scale;
+
 	if (bw->window != NULL) {
-		return guit->window->set_scroll(bw->window, rect);
+		return guit->window->set_scroll(bw->window, &scaled_rect);
 	}
 
 	if (bw->scroll_x != NULL) {
@@ -2373,6 +2391,10 @@ browser_window_mouse_track_internal(struct browser_window *bw,
 
 		rect.x0 = bw->drag.start_x - x;
 		rect.y0 = bw->drag.start_y - y;
+
+        if (abs(rect.x0) < (MINIMUM_PAN_SCROLL_WIDTH / bw->scale) && abs(rect.y0) < (MINIMUM_PAN_SCROLL_HEIGHT / bw->scale)) {
+            return;
+        }
 
 		/* new scroll offsets */
 		rect.x0 += bw->drag.start_scroll_x;
